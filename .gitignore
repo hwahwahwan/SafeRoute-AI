@@ -1,0 +1,51 @@
+# 환경변수 / 인증키
+.env
+.env.*
+!.env.example
+
+# 개인 에이전트 개발 지침 (로컬 전용 — 팀/저장소 공통 산출물이 아니다)
+/AGENTS.md
+/CLAUDE.md
+
+# 작업 요구사항 추적 문서 (requirement-guard 스킬 산출물, 로컬 작업 기록용)
+requirements/
+
+# 개발 문서 / 리서치 / 보고서 (dev-history-recorder 등 로컬 기록용. 공개 문서는 README.md로)
+docs/
+
+# 데이터 (원본·중간·가공 산출물 전부 제외. 수집 스크립트 + README.md로 재현한다)
+# 주의: data/* 로 쓰면 하위 디렉터리 자체가 제외 대상이 되어 .gitkeep 무시 규칙이
+# 적용되지 않는다(gitignore는 제외된 디렉터리 내부를 더 들여다보지 않음). 그래서
+# 하위 디렉터리별로 "그 안의 내용물만" 제외하는 패턴을 각각 둔다.
+data/raw/*
+data/interim/*
+data/processed/*
+!data/raw/.gitkeep
+!data/interim/.gitkeep
+!data/processed/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# 캐시 / 로그
+*.log
+.cache/
+# osmnx HTTP 응답 캐시(ox.settings.use_cache 기본값)
+cache/
+*.tmp
+.DS_Store
+
+# 에디터
+.vscode/
+.idea/
