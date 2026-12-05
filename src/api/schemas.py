@@ -19,9 +19,29 @@ class RoutePath(BaseModel):
     nodes_expanded: int
     elapsed_ms: float
     lam: float
+    duration_min: float
 
 
 class RouteResponse(BaseModel):
     baseline: RoutePath
     risk_weighted: RoutePath
+    risk_reduction_rate: float | None
+    extra_distance_m: float
+    same_route: bool
     notice: str
+
+
+class PlaceResult(BaseModel):
+    id: str
+    name: str
+    address: str
+    road_address: str | None
+    lon: float
+    lat: float
+    category: str
+    in_service_area: bool
+
+
+class PlaceSearchResponse(BaseModel):
+    query: str
+    results: list[PlaceResult]
