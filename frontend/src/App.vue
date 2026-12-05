@@ -65,10 +65,10 @@ function animateLine(id: string, coords: [number, number][], duration = 470) {
   if (coords.length > 1) requestAnimationFrame(frame)
 }
 function fitRoute(result: RouteResult) {
-  const all = [...result.baseline.coords, ...result.risk_weighted.coords]
+  const all = [...result.baseline.coords, ...result.risk_weighted.coords, ...(origin.value ? [[origin.value.lon, origin.value.lat] as [number, number]] : []), ...(destination.value ? [[destination.value.lon, destination.value.lat] as [number, number]] : [])]
   if (!map || !all.length) return
   const bounds = all.reduce((b, p) => b.extend(p), new maplibregl.LngLatBounds(all[0], all[0]))
-  map.fitBounds(bounds, { padding: { top: 90, bottom: 90, left: 70, right: 70 }, maxZoom: 16.3, duration: 650 })
+  map.fitBounds(bounds, { padding: { top: 100, bottom: 100, left: 95, right: 110 }, maxZoom: 16.3, duration: 650 })
 }
 function nearbyAccidents(coords: [number, number][]): FeatureCollection {
   if (!accidents) return emptyLine()
@@ -105,8 +105,8 @@ function addLayers() {
   }
   map.addSource('service-area', { type: 'geojson', data: emptyLine() }); map.addLayer({ id: 'service-area-line', type: 'line', source: 'service-area', paint: { 'line-color': '#178564', 'line-width': 1.5, 'line-opacity': .65, 'line-dasharray': [4, 3] } })
   map.addSource('accidents', { type: 'geojson', data: emptyLine() }); map.addSource('exposure', { type: 'geojson', data: emptyLine() })
-  map.addLayer({ id: 'accident-circles', type: 'circle', source: 'accidents', paint: { 'circle-radius': ['interpolate', ['linear'], ['coalesce', ['to-number', ['get', 'severity']], 1], 1, 5, 20, 15], 'circle-color': '#d65a56', 'circle-opacity': .43, 'circle-stroke-color': '#c6413f', 'circle-stroke-width': 1 } })
-  map.addLayer({ id: 'exposure-circles', type: 'circle', source: 'exposure', paint: { 'circle-radius': ['interpolate', ['linear'], ['coalesce', ['to-number', ['get', 'severity']], 1], 1, 9, 20, 23], 'circle-color': '#cf3432', 'circle-opacity': .28, 'circle-stroke-color': '#be3030', 'circle-stroke-width': 2 } })
+  map.addLayer({ id: 'accident-circles', type: 'circle', source: 'accidents', paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, ['interpolate', ['linear'], ['coalesce', ['to-number', ['get', 'severity']], 1], 1, 2, 20, 5], 14, ['interpolate', ['linear'], ['coalesce', ['to-number', ['get', 'severity']], 1], 1, 3, 20, 8], 17, ['interpolate', ['linear'], ['coalesce', ['to-number', ['get', 'severity']], 1], 1, 4, 20, 11]], 'circle-color': '#d65a56', 'circle-opacity': .22, 'circle-stroke-color': '#c6413f', 'circle-stroke-width': 1 } })
+  map.addLayer({ id: 'exposure-circles', type: 'circle', source: 'exposure', paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, ['interpolate', ['linear'], ['coalesce', ['to-number', ['get', 'severity']], 1], 1, 3, 20, 7], 14, ['interpolate', ['linear'], ['coalesce', ['to-number', ['get', 'severity']], 1], 1, 5, 20, 12], 17, ['interpolate', ['linear'], ['coalesce', ['to-number', ['get', 'severity']], 1], 1, 8, 20, 19]], 'circle-color': '#cf3432', 'circle-opacity': .22, 'circle-stroke-color': '#be3030', 'circle-stroke-width': 2 } })
   map.addSource('baseline', { type: 'geojson', data: emptyLine() }); map.addSource('safe', { type: 'geojson', data: emptyLine() })
   map.addLayer({ id: 'baseline-halo', type: 'line', source: 'baseline', paint: { 'line-color': '#ffffff', 'line-width': 7, 'line-opacity': .92 } })
   map.addLayer({ id: 'baseline-line', type: 'line', source: 'baseline', paint: { 'line-color': '#68727b', 'line-width': 4, 'line-opacity': .95 } })
