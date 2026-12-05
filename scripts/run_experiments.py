@@ -36,7 +36,7 @@ def main():
         samples.append({'source': source, 'target': target,
                         'routes': {k: {key: value for key, value in asdict(route).items() if key != 'coords'}
                                    for k, route in routes.items()}})
-    metrics = ('length_m', 'risk_exposure', 'nodes_expanded', 'elapsed_ms')
+    metrics = ('length_m', 'risk_exposure', 'heuristic_calls', 'elapsed_ms')
     summary = {}
     for lam in LAMBDAS:
         key = str(lam)
@@ -57,12 +57,12 @@ def main():
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     with OUTPUT.open('w', encoding='utf-8') as f:
         json.dump(result, f, ensure_ascii=False, indent=2)
-    print('λ | length(m) mean±sd | risk mean±sd | expanded mean±sd | time(ms) mean±sd | detour | risk reduction')
+    print('λ | length(m) mean±sd | risk mean±sd | heuristic calls mean±sd | time(ms) mean±sd | detour | risk reduction')
     for lam in LAMBDAS:
         s = summary[str(lam)]
         print(f"{lam:>2} | {s['length_m']['mean']:.1f}±{s['length_m']['stddev']:.1f} | "
               f"{s['risk_exposure']['mean']:.1f}±{s['risk_exposure']['stddev']:.1f} | "
-              f"{s['nodes_expanded']['mean']:.1f}±{s['nodes_expanded']['stddev']:.1f} | "
+              f"{s['heuristic_calls']['mean']:.1f}±{s['heuristic_calls']['stddev']:.1f} | "
               f"{s['elapsed_ms']['mean']:.2f}±{s['elapsed_ms']['stddev']:.2f} | "
               f"{s['mean_detour_rate']:.2%} | {s['mean_risk_reduction_rate']:.2%}")
     print(f'{len(representative)} representative cases; results: {OUTPUT}')

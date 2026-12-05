@@ -19,7 +19,9 @@ class RouteResult:
     path: list[str]
     length_m: float
     risk_exposure: float  # Σ risk_norm(e) * length(e) along path
-    nodes_expanded: int
+    heuristic_calls: int  # 휴리스틱 함수 호출 횟수(탐색량의 대리 지표). 같은 노드가 더
+    # 짧은 경로로 재방문되면 중복 집계될 수 있어, A*가 실제로 확장(pop)한 고유 노드 수와는
+    # 다른 값이다 — "nodes_expanded"로 부르던 이전 이름은 이 차이를 가렸다.
     elapsed_ms: float
     lam: float
     coords: list[tuple[float, float]] = field(default_factory=list)  # [(lon, lat), ...]
@@ -49,10 +51,10 @@ def find_route(G: nx.DiGraph, source: str, target: str, lam: float = 0.0) -> Rou
     heuristic = _make_heuristic(G)
     weight = _make_weight(lam)
 
-    expanded = {"count": 0}
+    calls = {"count": 0}
 
     def counted_h(u, v):
-        expanded["count"] += 1
+        calls["count"] += 1
         return heuristic(u, v)
 
     t0 = time.perf_counter()
@@ -67,7 +69,7 @@ def find_route(G: nx.DiGraph, source: str, target: str, lam: float = 0.0) -> Rou
         path=path,
         length_m=length_m,
         risk_exposure=risk_exposure,
-        nodes_expanded=expanded["count"],
+        heuristic_calls=calls["count"],
         elapsed_ms=elapsed_ms,
         lam=lam,
         coords=coords,

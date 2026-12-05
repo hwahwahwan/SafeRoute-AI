@@ -16,7 +16,7 @@ class RoutePath(BaseModel):
     coords: list[tuple[float, float]]
     length_m: float
     risk_exposure: float
-    nodes_expanded: int
+    heuristic_calls: int
     elapsed_ms: float
     lam: float
     duration_min: float

@@ -19,18 +19,27 @@ def load_raw_graph(path: str | Path) -> nx.MultiDiGraph:
 
 
 def to_simple_digraph(G: nx.MultiDiGraph) -> nx.DiGraph:
-    """평행 엣지를 최단 길이 기준으로 접어 단순 DiGraph로 변환. length 결측치는 haversine으로 보정."""
+    """평행 엣지를 최단 길이 기준으로 접어 단순 DiGraph로 변환. length 결측치는 haversine으로 보정.
+
+    A*의 하버사인 휴리스틱이 항상 허용적(admissible)이려면 모든 엣지의 length가 그 양 끝점의
+    하버사인 거리 이상이어야 한다. 그런데 OSM 원본 length는 좌표·길이 정밀도 차이로 극히 일부
+    엣지에서 하버사인 거리보다 최대 0.0015m 작게 기록되어 있다(실측 확인: 40,488개 엣지 중
+    11,560개). 도로 형태를 반영한 OSM length를 버리고 전부 직선 하버사인으로 재계산하면 곡선
+    구간의 실제 거리를 과소추정하게 되므로, 대신 "저장된 length와 하버사인 거리 중 더 큰 값"을
+    쓰는 최소한의 보정으로 length ≥ 하버사인 거리를 항상 성립시킨다.
+    """
     H = nx.DiGraph()
     for n, data in G.nodes(data=True):
         H.add_node(n, x=float(data["x"]), y=float(data["y"]))
 
     best: dict[tuple[str, str], dict] = {}
     for u, v, data in G.edges(data=True):
+        straight = haversine_m(H.nodes[u]["x"], H.nodes[u]["y"], H.nodes[v]["x"], H.nodes[v]["y"])
         length = data.get("length")
         if length is None or length == "":
-            length = haversine_m(H.nodes[u]["x"], H.nodes[u]["y"], H.nodes[v]["x"], H.nodes[v]["y"])
+            length = straight
         else:
-            length = float(length)
+            length = max(float(length), straight)
         key = (u, v)
         if key not in best or length < best[key]["length"]:
             best[key] = {"length": length, "highway": data.get("highway", "unknown")}

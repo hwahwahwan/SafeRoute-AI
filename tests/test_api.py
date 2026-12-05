@@ -12,7 +12,7 @@ def test_api(graph, inside_nodes):
         assert response.status_code == 200, response.text
         data = response.json()
         for key in ('baseline', 'risk_weighted'):
-            assert set(('coords', 'length_m', 'risk_exposure', 'nodes_expanded', 'elapsed_ms', 'lam', 'duration_min')) <= data[key].keys()
+            assert set(('coords', 'length_m', 'risk_exposure', 'heuristic_calls', 'elapsed_ms', 'lam', 'duration_min')) <= data[key].keys()
         assert set(('risk_reduction_rate', 'extra_distance_m', 'same_route', 'notice')) <= data.keys()
         assert '실제 안전을 보장하지 않는다' in data['notice']
         # (0, 0)은 동대문구 경계·도로망 밖 — 서비스범위 검증에서 400이어야 한다.
