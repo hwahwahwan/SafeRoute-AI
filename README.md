@@ -102,13 +102,22 @@ Overpass API(기본 서버 + 대체 미러 5곳)가 지속 장애 상태라 **Ge
 
 ## 경로 API와 재현
 
-동대문구 보행 도로망은 Geofabrik OSM 추출본, 사고지점은 전국교통사고다발지역표준데이터(15029185)의 2012~2024년 보행노인·보행어린이·스쿨존어린이 자료를 쓴다. 일반 성인 보행자 사고는 포함되지 않으며 추천 경로가 실제 안전을 보장하지 않는다. 두 원본 자료는 위 스크립트로 확보한다.
+동대문구 보행 도로망은 Geofabrik OSM 추출본, 사고지점은 전국교통사고다발지역표준데이터(15029185)의 2012~2024년 보행노인·보행어린이·스쿨존어린이 자료를 쓴다. 일반 성인 보행자 사고는 포함되지 않으며 추천 경로가 실제 안전을 보장하지 않는다. 서비스 범위(동대문구) 판정에는 통계청 SGIS 행정동 경계(공공누리 제1유형, 가공: vuski/admdongkor, CC BY 4.0)를 쓴다. 원본 자료는 아래 스크립트로 확보한다.
 
 ```bash
-python -m scripts.preprocess_dongdaemun
+python -m scripts.preprocess_dongdaemun        # 도로망 + 사고 위험가중 그래프 캐싱
+python -m src.data_sources.admin_boundary       # 동대문구 행정경계 캐싱(admdongkor)
 python -m pytest -q
 python -m scripts.run_experiments
 uvicorn src.api.main:app --reload
 ```
 
-API는 `POST /route` (`origin`, `destination`, 선택적 `risk_lambda`), `GET /accidents`, `GET /network/info`를 제공한다. 전처리 캐시와 실험 결과는 `data/processed/`에 남으며 Git에는 추적하지 않는다.
+카카오 로컬 API를 쓰려면 `.env`에 `KAKAO_REST_API_KEY`를 입력한다(REST API 키는 백엔드에서만 쓰고 프론트엔드·Git·로그에 노출하지 않는다).
+
+API 엔드포인트:
+- `POST /route` — `origin`, `destination`, 선택적 `risk_lambda`(기본 5). 응답에 두 경로(`baseline`/`risk_weighted`)의 `duration_min`(도보속도 4km/h 가정 추정치)과 `risk_reduction_rate`, `extra_distance_m`, `same_route`(두 경로가 동일하면 true) 포함. 서비스범위(행정경계+도로망 연결성) 밖이면 400, 경로가 없으면 404.
+- `GET /places/search?query=` — 카카오 로컬 키워드 검색을 백엔드에서 대신 호출(REST 키 비노출). 결과마다 `in_service_area`로 동대문구 서비스범위 여부를 표시.
+- `GET /service-area` — 동대문구 행정경계 GeoJSON Feature(`properties.attribution`에 출처표시 문구 포함).
+- `GET /accidents`, `GET /network/info` — 기존과 동일.
+
+전처리 캐시와 실험 결과는 `data/processed/`에 남으며 Git에는 추적하지 않는다.
