@@ -112,3 +112,15 @@ uvicorn src.api.main:app --reload
 ```
 
 API는 `POST /route` (`origin`, `destination`, 선택적 `risk_lambda`), `GET /accidents`, `GET /network/info`를 제공한다. 전처리 캐시와 실험 결과는 `data/processed/`에 남으며 Git에는 추적하지 않는다.
+
+## 프론트엔드 실행
+
+Node.js 20 이상에서 다음 명령을 실행합니다.
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+브라우저에서 `http://localhost:5173`을 엽니다. API 서버는 저장소 루트에서 `uvicorn src.api.main:app --reload`로 실행합니다(기본 포트 8000). Vite가 `/route`, `/places`, `/accidents`, `/service-area`, `/network` 요청을 로컬 API로 전달합니다. 지도 스타일은 기본 OpenFreeMap Positron이며 `frontend/.env`의 `VITE_MAP_STYLE_URL`로 교체할 수 있습니다. 인증키는 프론트엔드에 넣지 않습니다.
