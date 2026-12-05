@@ -53,7 +53,7 @@ def main():
                             key=lambda s: s['routes']['0']['risk_exposure'], reverse=True)[:5]
     result = {'seed': SEED, 'sample_count': SAMPLES, 'lambdas': LAMBDAS, 'summary': summary,
               'samples': samples, 'representative_cases': representative,
-              'baseline_regression': 'all 30 λ=0 repeat routes matched exactly'}
+              'baseline_regression': f'all {SAMPLES} λ=0 repeat routes matched exactly'}
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     with OUTPUT.open('w', encoding='utf-8') as f:
         json.dump(result, f, ensure_ascii=False, indent=2)
