@@ -44,12 +44,18 @@ def load_network(path: str | Path) -> nx.DiGraph:
     return to_simple_digraph(load_raw_graph(path))
 
 
-def nearest_node(G: nx.DiGraph, lon: float, lat: float) -> str:
-    """주어진 좌표에서 가장 가까운 그래프 노드 id를 반환한다(선형 탐색 — 네트워크 규모가 수만 노드
-    수준이라 공간 인덱스 없이도 API 응답시간(수십 ms) 안에 충분하다)."""
+def nearest_node_with_distance(G: nx.DiGraph, lon: float, lat: float) -> tuple[str, float]:
+    """가장 가까운 노드 id와 그 노드까지의 haversine 거리(m)를 함께 반환한다."""
     best_node, best_dist = None, float("inf")
     for n, data in G.nodes(data=True):
         d = haversine_m(lon, lat, data["x"], data["y"])
         if d < best_dist:
             best_node, best_dist = n, d
-    return best_node
+    return best_node, best_dist
+
+
+def nearest_node(G: nx.DiGraph, lon: float, lat: float) -> str:
+    """주어진 좌표에서 가장 가까운 그래프 노드 id를 반환한다(선형 탐색 — 네트워크 규모가 수만 노드
+    수준이라 공간 인덱스 없이도 API 응답시간(수십 ms) 안에 충분하다)."""
+    node, _ = nearest_node_with_distance(G, lon, lat)
+    return node
