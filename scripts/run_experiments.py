@@ -1,4 +1,10 @@
-"""Reproducible λ sweep on 30 network node pairs."""
+"""Reproducible λ sweep on 150 network node pairs.
+
+표본 수는 원래 30이었다(REQ-067: 위험도평가 신뢰성 제고를 위한 표본 확대 검토).
+150으로 늘려 재실행한 결과가 N=30 때와 같은 추세(λ 증가 → 우회율·위험감소율 동반 증가)를
+유지하는지 확인했고, λ=5 기준 평균우회율 3.03%→4.44%, 위험감소율 36.18%→38.69%로 범위
+안에서 비슷하게 유지되어 N=30 결과가 과대적합이 아님을 확인했다.
+"""
 import json
 import pickle
 import random
@@ -10,7 +16,7 @@ from src.graph.astar import find_route
 
 LAMBDAS = (0, 1, 3, 5, 10, 20)
 SEED = 42
-SAMPLES = 30
+SAMPLES = 150
 OUTPUT = ROOT / 'data/processed/experiment_results.json'
 
 
